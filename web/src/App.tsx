@@ -1,0 +1,29 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import { useAuth } from './lib/auth';
+import Home from './pages/Home';
+import Profile from './pages/Profile';
+import Requests from './pages/Requests';
+import Services from './pages/Services';
+import Soon from './pages/Soon';
+import Welcome from './pages/Welcome';
+
+export default function App() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="p-8 text-center text-steel-400">Chargement…</div>;
+  if (!user) return <Welcome />;
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/demandes" element={<Requests />} />
+        <Route path="/profil" element={<Profile />} />
+        <Route path="/demande/nouvelle" element={<Soon title="Formulaire de demande" />} />
+        <Route path="/admin" element={user.role === 'admin' ? <Soon title="Espace administrateur" /> : <Navigate to="/" />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Route>
+    </Routes>
+  );
+}

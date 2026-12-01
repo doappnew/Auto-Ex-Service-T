@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: auto-expert-services-testnet
+    runtime: node
+    plan: free
+    autoDeploy: true
+    buildCommand: cd web && npm ci && npm run build && cd ../server && npm ci && npm run build
+    startCommand: node server/dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: PI_NETWORK
+        value: testnet
+      # Les valeurs secrètes se saisissent dans Render, jamais dans ce fichier
+      - key: PI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PI_USERNAMES
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
