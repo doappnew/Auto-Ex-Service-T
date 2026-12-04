@@ -1,0 +1,25 @@
+# Service d'éveil : appelle l'application toutes les 10 minutes pour que Render (offre gratuite)
+# ne la mette pas en veille (veille après 15 min sans visite).
+name: Garder l'application éveillée
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Appeler /api/health
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -m 60 -w '%{http_code}' https://auto-expert-services.onrender.com/api/health || true)
+            echo "essai $i : HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 15
+          done
+          exit 1
