@@ -46,3 +46,16 @@ export const errorText = (e: unknown) =>
     : (e as Error)?.message === 'annule'
       ? 'Paiement annulé.'
       : 'Une erreur est survenue. Réessayez.';
+
+/** Envoi d'une image (octets bruts, type annoncé) : réservé aux routes qui l'acceptent. */
+export async function uploadImage<T>(path: string, blob: Blob): Promise<T> {
+  const token = getToken();
+  const res = await fetch(`/api${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': blob.type, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: blob,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data.error ?? 'erreur_serveur');
+  return data as T;
+}

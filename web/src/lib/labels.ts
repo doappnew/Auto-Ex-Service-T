@@ -26,6 +26,14 @@ export const QUOTE_STATUS_LABELS: Record<string, string> = {
 };
 
 export const ERROR_TEXT: Record<string, string> = {
+  periode_invalide: 'Période invalide (dates dans l’ordre, 366 jours maximum).',
+  image_invalide: 'Image invalide : choisissez une photo JPEG, PNG ou WebP.',
+  image_trop_lourde: 'Image trop lourde (2 Mo maximum).',
+  image_non_enregistree: 'La photo n’a pas pu être enregistrée. Réessayez.',
+  service_introuvable: 'Service introuvable.',
+  service_non_cree: 'Le service n’a pas pu être créé.',
+  recu_introuvable: 'Reçu introuvable.',
+  devis_introuvable: 'Devis introuvable.',
   non_authentifie: 'Veuillez vous reconnecter.',
   session_invalide: 'Session expirée, reconnectez-vous.',
   verification_pi_impossible: 'Vérification Pi impossible. Réessayez dans le Pi Browser.',

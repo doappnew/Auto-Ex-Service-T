@@ -3,6 +3,10 @@ import Layout from './components/Layout';
 import { useAuth } from './lib/auth';
 import Admin from './pages/Admin';
 import AdminRequest from './pages/AdminRequest';
+import AdminAccounting from './pages/AdminAccounting';
+import AdminCompany from './pages/AdminCompany';
+import AdminServiceEdit from './pages/AdminServiceEdit';
+import AdminServices from './pages/AdminServices';
 import AdminTests from './pages/AdminTests';
 import Home from './pages/Home';
 import { Conditions, Confidentialite } from './pages/Legal';
@@ -35,6 +39,10 @@ export default function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/admin" element={user.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
         <Route path="/admin/tests" element={user.role === 'admin' ? <AdminTests /> : <Navigate to="/" />} />
+        <Route path="/admin/comptabilite" element={user.role === 'admin' ? <AdminAccounting /> : <Navigate to="/" />} />
+        <Route path="/admin/services" element={user.role === 'admin' ? <AdminServices /> : <Navigate to="/" />} />
+        <Route path="/admin/services/:id" element={user.role === 'admin' ? <AdminServiceEdit /> : <Navigate to="/" />} />
+        <Route path="/admin/profil-entreprise" element={user.role === 'admin' ? <AdminCompany /> : <Navigate to="/" />} />
         <Route path="/admin/demandes/:id" element={user.role === 'admin' ? <AdminRequest /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>

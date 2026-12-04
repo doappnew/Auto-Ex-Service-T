@@ -1,10 +1,13 @@
-import { Router } from 'express';
+import { randomUUID } from 'node:crypto';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import { audit, db } from '../lib/db.js';
 import { requireAuth, requireRole } from '../lib/auth.js';
 import { notifyUser } from '../lib/notify.js';
 import { lineTotal, parsePi } from '../lib/money.js';
 import { ADMIN_TRANSITIONS, STATUS_LABELS } from '../lib/labels.js';
+import { BadPeriod, buildReport } from '../lib/accounting.js';
+import { sniffImage } from '../lib/imageSniff.js';
 
 export const adminRouter = Router();
 // Le rôle est relu en base à chaque requête (requireAuth), jamais lu dans le jeton.
@@ -254,5 +257,112 @@ adminRouter.post('/services/:id/active', async (req, res) => {
   if (!parsed.success || !UUID.test(req.params.id)) return res.status(400).json({ error: 'requete_invalide' });
   await db.from('services').update({ is_active: parsed.data.active }).eq('id', req.params.id);
   await audit(req.user!.id, 'service.active', 'service', req.params.id, parsed.data);
+  res.json({ ok: true });
+});
+
+// ───── Comptabilité : bilan d'une période (jours locaux, bornes incluses) ─────
+adminRouter.get('/accounting', async (req, res) => {
+  const parsed = z.object({ from: z.string(), to: z.string() }).safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: 'periode_invalide' });
+  try {
+    res.json({ report: await buildReport(parsed.data.from, parsed.data.to) });
+  } catch (e) {
+    if (e instanceof BadPeriod) return res.status(400).json({ error: 'periode_invalide' });
+    console.error('accounting: lecture impossible');
+    res.status(500).json({ error: 'erreur_serveur' });
+  }
+});
+
+// ───── Catalogue : modifier les services, leurs photos, en ajouter ─────
+adminRouter.get('/services', async (_req, res) => {
+  const [{ data: services }, { data: categories }] = await Promise.all([
+    db.from('services').select('id, slug, title, description, conditions, image_url, requires_ownership_check, is_active, position, category_id, service_categories(name)').order('position'),
+    db.from('service_categories').select('id, name').order('position'),
+  ]);
+  res.json({ services: services ?? [], categories: categories ?? [] });
+});
+
+const slugify = (t: string) =>
+  t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'service';
+
+adminRouter.post('/services/new', async (req, res) => {
+  const parsed = z.object({
+    title: z.string().trim().min(1).max(120), description: z.string().max(2000).default(''),
+    conditions: z.string().max(1000).nullable().optional(), categoryId: z.string().uuid(), requiresOwnershipCheck: z.boolean().default(false),
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'requete_invalide' });
+  const b = parsed.data;
+  const { data: last } = await db.from('services').select('position').order('position', { ascending: false }).limit(1).maybeSingle();
+  const slug = `${slugify(b.title)}-${randomUUID().slice(0, 4)}`;
+  const { data, error } = await db.from('services').insert({
+    category_id: b.categoryId, slug, title: b.title, description: b.description, conditions: b.conditions ?? null,
+    requires_ownership_check: b.requiresOwnershipCheck, position: (last?.position ?? 0) + 1, is_active: false,
+  }).select('id').single();
+  if (error || !data) return res.status(409).json({ error: 'service_non_cree' });
+  await audit(req.user!.id, 'service.create', 'service', data.id);
+  res.status(201).json({ id: data.id });
+});
+
+adminRouter.patch('/services/:id', async (req, res) => {
+  const parsed = z.object({
+    title: z.string().trim().min(1).max(120).optional(), description: z.string().max(2000).optional(),
+    conditions: z.string().max(1000).nullable().optional(), categoryId: z.string().uuid().optional(),
+    requiresOwnershipCheck: z.boolean().optional(), isActive: z.boolean().optional(), position: z.number().int().min(0).max(1000).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success || !UUID.test(req.params.id)) return res.status(400).json({ error: 'requete_invalide' });
+  const b = parsed.data;
+  const patch: Record<string, unknown> = {};
+  if (b.title !== undefined) patch.title = b.title;
+  if (b.description !== undefined) patch.description = b.description;
+  if (b.conditions !== undefined) patch.conditions = b.conditions;
+  if (b.categoryId !== undefined) patch.category_id = b.categoryId;
+  if (b.requiresOwnershipCheck !== undefined) patch.requires_ownership_check = b.requiresOwnershipCheck;
+  if (b.isActive !== undefined) patch.is_active = b.isActive;
+  if (b.position !== undefined) patch.position = b.position;
+  if (!Object.keys(patch).length) return res.status(400).json({ error: 'requete_invalide' });
+  const { data, error } = await db.from('services').update(patch).eq('id', req.params.id).select('id');
+  if (error || !data?.length) return res.status(404).json({ error: 'service_introuvable' });
+  await audit(req.user!.id, 'service.update', 'service', req.params.id, { fields: Object.keys(patch) });
+  res.json({ ok: true });
+});
+
+// Photo d'un service : image JPEG/PNG/WebP de 2 Mo maximum, vérifiée sur son contenu réel.
+const BUCKET = 'service-images';
+adminRouter.post('/services/:id/image', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '2mb' }), async (req, res) => {
+  if (!UUID.test(req.params.id)) return res.status(404).json({ error: 'service_introuvable' });
+  const body = req.body;
+  if (!Buffer.isBuffer(body) || body.length === 0) return res.status(400).json({ error: 'image_invalide' });
+  const kind = sniffImage(body);
+  if (!kind || kind.type !== req.headers['content-type']) return res.status(400).json({ error: 'image_invalide' });
+  const { data: svc } = await db.from('services').select('id, image_url').eq('id', req.params.id).maybeSingle();
+  if (!svc) return res.status(404).json({ error: 'service_introuvable' });
+
+  const path = `${svc.id}/${randomUUID()}.${kind.ext}`;
+  const up = await db.storage.from(BUCKET).upload(path, body, { contentType: kind.type, cacheControl: '31536000', upsert: false });
+  if (up.error) { console.error('image: envoi refusé'); return res.status(502).json({ error: 'image_non_enregistree' }); }
+  const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  await db.from('services').update({ image_url: url }).eq('id', svc.id);
+  // supprime l'ancienne photo si elle était dans ce stockage
+  const marker = `/${BUCKET}/`;
+  if (svc.image_url?.includes(marker)) await db.storage.from(BUCKET).remove([svc.image_url.split(marker)[1]]).catch(() => {});
+  await audit(req.user!.id, 'service.image', 'service', svc.id);
+  res.json({ imageUrl: url });
+});
+adminRouter.use((err: any, _req: any, res: any, next: any) => {
+  if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'image_trop_lourde' });
+  next(err);
+});
+
+// ───── Profil de l'entreprise (affiché à l'accueil) ─────
+export const companySchema = z.object({
+  name: z.string().trim().max(80).default(''), phone: z.string().trim().max(40).default(''), email: z.string().trim().max(120).default(''),
+  address: z.string().trim().max(200).default(''), hours: z.string().trim().max(120).default(''), about: z.string().trim().max(1000).default(''),
+});
+adminRouter.put('/company', async (req, res) => {
+  const parsed = companySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'requete_invalide' });
+  const { error } = await db.from('app_settings').upsert({ key: 'company_profile', value: JSON.stringify(parsed.data), updated_at: new Date().toISOString() });
+  if (error) return res.status(500).json({ error: 'erreur_serveur' });
+  await audit(req.user!.id, 'company.update', 'app_settings', 'company_profile');
   res.json({ ok: true });
 });

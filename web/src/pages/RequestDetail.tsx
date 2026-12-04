@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { downloadPdf } from '../lib/pdf';
 import { api, errorText } from '../lib/api';
 import { QUOTE_STATUS_LABELS, STATUS_LABELS } from '../lib/labels';
 import { formatPi } from '../lib/money';
@@ -72,6 +73,9 @@ export default function RequestDetail() {
       window.location.assign(l.url); // lien signé, valable 2 minutes
     });
 
+  const downloadQuote = () => act(() => downloadPdf(`/invoices/quotes/${q!.id}/link`));
+  const downloadReceipt = (paymentId: string) => act(() => downloadPdf(`/invoices/payments/${paymentId}/link`));
+
   const remaining = q ? q.total_units - q.paid_units : 0;
 
   return (
@@ -139,6 +143,8 @@ export default function RequestDetail() {
             </div>
           )}
 
+          <button className="btn-ghost" onClick={downloadQuote} disabled={busy}>Télécharger le devis {q.number} (PDF)</button>
+
           {(q.status === 'accepted' || q.status === 'partially_paid') && q.due_units != null && (
             <button className="btn-gold" onClick={payDue} disabled={busy}>
               {busy ? 'Paiement…' : q.paid_units > 0 ? `Payer le solde ${formatPi(q.due_units)}` : `Payer ${formatPi(q.due_units)}`}
@@ -152,7 +158,13 @@ export default function RequestDetail() {
         <section className="card space-y-2 text-sm">
           <h2 className="font-bold">Paiements</h2>
           {d.payments.map((p) => (
-            <Line key={p.id} k={`${p.kind === 'quote_fee' ? 'Frais de devis' : 'Prestation'} · ${new Date(p.completed_at).toLocaleDateString('fr-FR')}`} v={formatPi(p.amount_units)} />
+            <div key={p.id} className="flex items-center justify-between gap-3 text-steel-300">
+              <span>{p.kind === 'quote_fee' ? 'Frais de devis' : 'Prestation'} · {new Date(p.completed_at).toLocaleDateString('fr-FR')}</span>
+              <span className="flex items-center gap-3">
+                <span>{formatPi(p.amount_units)}</span>
+                <button className="rounded-lg border border-night-700 px-2 py-1 text-xs font-semibold text-gold-400" onClick={() => downloadReceipt(p.id)} disabled={busy}>Reçu PDF</button>
+              </span>
+            </div>
           ))}
         </section>
       )}

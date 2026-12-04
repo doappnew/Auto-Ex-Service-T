@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, errorText } from '../lib/api';
+import { downloadPdf } from '../lib/pdf';
 import { QUOTE_STATUS_LABELS, STATUS_LABELS } from '../lib/labels';
 import { formatPi, parsePi, UNITS_PER_PI } from '../lib/money';
 
@@ -85,6 +86,11 @@ export default function AdminRequest() {
     }
   };
 
+  const quotePdf = async () => {
+    setBusy(true); setError('');
+    try { await downloadPdf(`/invoices/quotes/${q!.id}/link`); } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
+  };
+
   const move = async (status: string) => {
     setBusy(true); setError('');
     try {
@@ -162,6 +168,7 @@ export default function AdminRequest() {
             </div>
           )
         )}
+        {q && <button className="btn-ghost" disabled={busy} onClick={quotePdf}>Télécharger le devis {q.number} (PDF)</button>}
       </section>
 
       {d.transitions.length > 0 && (
