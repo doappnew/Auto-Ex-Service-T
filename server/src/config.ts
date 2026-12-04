@@ -40,4 +40,11 @@ export const config = {
   /** Acompte : pourcentage entier du total du devis. */
   depositPercent: intEnv('DEPOSIT_PERCENT', 30, 1, 99),
   invoiceLinkTtlSeconds: intEnv('INVOICE_LINK_TTL_SECONDS', 120, 10, 3600),
+  /** Test de réception Testnet (A2U) : désactivé tant que TESTNET_PAYOUT != '1'. */
+  testnetPayoutEnabled: process.env.TESTNET_PAYOUT === '1',
+  /** Portefeuille de l'application (secret S...) : variable Render uniquement, jamais journalisée. */
+  piWalletSeed: process.env.PI_WALLET_SEED ?? '',
+  /** Montant de l'envoi de test, fixé par le serveur : 0,1 par défaut, jamais plus de 1 Pi. */
+  testnetPayoutUnits: Math.min(parsePi(process.env.TESTNET_PAYOUT_AMOUNT ?? '0.1'), parsePi('1')),
+  testnetMaxPioneers: 5,
 };

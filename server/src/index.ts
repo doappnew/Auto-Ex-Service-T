@@ -10,6 +10,7 @@ import { catalogRouter } from './routes/catalog.js';
 import { customerRouter } from './routes/customer.js';
 import { invoicesRouter } from './routes/invoices.js';
 import { paymentsRouter } from './routes/payments.js';
+import { testnetAdminRouter, testnetRouter } from './routes/testnet.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -22,8 +23,10 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, network: config.piNet
 app.use('/api/auth', authRouter);
 app.use('/api', catalogRouter);
 app.use('/api/payments', paymentsRouter);
+app.use('/api/admin', testnetAdminRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/invoices', invoicesRouter);
+app.use('/api', testnetRouter);
 app.use('/api', customerRouter);
 
 // Frontend compilé (inclut /validation-key.txt pour la vérification du domaine Pi)

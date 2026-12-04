@@ -14,9 +14,11 @@
     "test": "tsx --test src/tests/*.test.ts"
   },
   "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
     "@supabase/supabase-js": "^2.45.0",
     "cors": "^2.8.5",
     "express": "^4.21.0",
+    "express-rate-limit": "^8.7.5",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "pdfkit": "^0.21.0",

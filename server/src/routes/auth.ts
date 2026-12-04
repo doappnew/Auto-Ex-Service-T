@@ -4,6 +4,9 @@ import { config } from '../config.js';
 import { audit, db } from '../lib/db.js';
 import { PiApiError, verifyAccessToken } from '../lib/pi.js';
 import { getOrCreateCustomerId, requireAuth, signSession } from '../lib/auth.js';
+import { notifyTestnetOnce } from '../lib/notify.js';
+import { isAvailable } from '../lib/testnetPayout.js';
+import { supabasePayoutStore } from '../lib/testnetStore.js';
 
 export const authRouter = Router();
 
@@ -42,6 +45,14 @@ authRouter.post('/pi', async (req, res) => {
     }
     await getOrCreateCustomerId(userId);
     await audit(userId, 'login', 'user', userId);
+    // Notification des tests Testnet : une seule fois par compte, jamais si clos / plafond / désactivé.
+    await notifyTestnetOnce(
+      userId,
+      await isAvailable(
+        { enabled: config.testnetPayoutEnabled, hasApiKey: !!config.piApiKey, hasSeed: !!config.piWalletSeed },
+        supabasePayoutStore,
+      ),
+    ).catch(() => {});
 
     const { data: user } = await db.from('users').select('id, pi_username, role').eq('id', userId).single();
     res.json({ token: signSession(userId), user });
