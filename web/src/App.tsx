@@ -1,10 +1,11 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import { useAuth } from './lib/auth';
 import Admin from './pages/Admin';
 import AdminRequest from './pages/AdminRequest';
 import AdminTests from './pages/AdminTests';
 import Home from './pages/Home';
+import { Conditions, Confidentialite } from './pages/Legal';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
 import RequestDetail from './pages/RequestDetail';
@@ -15,6 +16,10 @@ import Welcome from './pages/Welcome';
 
 export default function App() {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
+  // Pages publiques : visibles sans connexion, avant tout test « !user ».
+  if (pathname === '/conditions') return <Conditions />;
+  if (pathname === '/confidentialite') return <Confidentialite />;
   if (loading) return <div className="p-8 text-center text-steel-400">Chargement…</div>;
   if (!user) return <Welcome />;
 
