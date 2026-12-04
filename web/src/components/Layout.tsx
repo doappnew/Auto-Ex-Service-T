@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Brand, Logo } from './Logo';
 import { useAuth } from '../lib/auth';
+import { useUnreadCount } from '../lib/unread';
 
 const tabs = [
   { to: '/', label: 'Accueil', icon: '⌂' },
@@ -11,6 +12,7 @@ const tabs = [
 
 export default function Layout() {
   const { user } = useAuth();
+  const unread = useUnreadCount(!!user);
   return (
     <div className="flex min-h-[100dvh] w-full flex-col">
       <header className="sticky top-0 z-20 border-b border-night-700 bg-night-950/95 pt-[env(safe-area-inset-top)] backdrop-blur">
@@ -32,10 +34,15 @@ export default function Layout() {
             )}
             <Link
               to="/notifications"
-              aria-label="Notifications"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-night-700 bg-night-800 text-lg"
+              aria-label={unread > 0 ? `Notifications : ${unread} non lue${unread > 1 ? 's' : ''}` : 'Notifications'}
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-night-700 bg-night-800 text-lg"
             >
               🔔
+              {unread > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-extrabold leading-none text-white">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
             </Link>
           </div>
         </div>

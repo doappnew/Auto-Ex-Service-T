@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, errorText } from '../lib/api';
+import { refreshUnread } from '../lib/unread';
 
 type N = { id: string; title: string; body: string | null; is_read: boolean; created_at: string };
 
@@ -11,7 +12,7 @@ export default function Notifications() {
     api<{ notifications: N[] }>('/notifications')
       .then((r) => {
         setItems(r.notifications);
-        if (r.notifications.some((n) => !n.is_read)) api('/notifications/read', { body: {} }).catch(() => {});
+        if (r.notifications.some((n) => !n.is_read)) api('/notifications/read', { body: {} }).then(refreshUnread).catch(() => {});
       })
       .catch((e) => setError(errorText(e)));
   }, []);

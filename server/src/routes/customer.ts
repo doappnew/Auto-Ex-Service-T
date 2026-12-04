@@ -246,6 +246,11 @@ customerRouter.post('/quotes/:id/decline', async (req, res) => {
   res.json({ ok: true });
 });
 
+customerRouter.get('/notifications/unread-count', async (req, res) => {
+  const { count } = await db.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', req.user!.id).eq('is_read', false);
+  res.json({ count: count ?? 0 });
+});
+
 customerRouter.get('/notifications', async (req, res) => {
   const { data } = await db
     .from('notifications')
