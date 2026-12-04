@@ -1,5 +1,6 @@
 import { api } from './api';
 import { unitsToPi } from './money';
+import { getPreview } from './preview';
 
 declare global {
   interface Window {
@@ -39,6 +40,7 @@ export type PayTarget =
  */
 export function pay(t: PayTarget): Promise<void> {
   return new Promise((resolve, reject) => {
+    if (getPreview()) return reject(new Error('Mode aperçu : le paiement est désactivé.'));
     if (!isPiBrowser()) return reject(new Error('hors_pi_browser'));
     initPi();
     const metadata = t.kind === 'quote_fee' ? { kind: t.kind, requestId: t.requestId } : { kind: t.kind, quoteId: t.quoteId };

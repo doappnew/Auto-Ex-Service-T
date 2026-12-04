@@ -1,4 +1,5 @@
 import { ERROR_TEXT } from './labels';
+import { previewResponse } from './preview';
 
 const TOKEN_KEY = 'aes_token';
 
@@ -25,6 +26,8 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const fake = previewResponse(path);
+  if (fake !== undefined) return fake as T;
   const token = getToken();
   const res = await fetch(`/api${path}`, {
     method: init.method ?? (init.body !== undefined ? 'POST' : 'GET'),
@@ -45,4 +48,6 @@ export const errorText = (e: unknown) =>
     ? ERROR_TEXT[e.code] ?? 'Une erreur est survenue. Réessayez.'
     : (e as Error)?.message === 'annule'
       ? 'Paiement annulé.'
-      : 'Une erreur est survenue. Réessayez.';
+      : (e as Error)?.message?.startsWith('Mode aperçu')
+        ? (e as Error).message
+        : 'Une erreur est survenue. Réessayez.';
