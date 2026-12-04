@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 html, body, #root { min-height: 100%; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12); } }
+.kenburns { animation: kenburns linear infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .kenburns { animation: none; } }
 body { @apply bg-night-950 text-white antialiased; }
 
 @layer components {

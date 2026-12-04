@@ -19,7 +19,7 @@ export default function Notifications() {
   if (error) return <p role="alert" className="text-red-300">{error}</p>;
   if (!items) return <p className="text-steel-400">Chargement…</p>;
   return (
-    <div className="space-y-3">
+    <div className="mx-auto w-full max-w-2xl space-y-3">
       <h1 className="text-xl font-extrabold">Notifications</h1>
       {items.map((n) => (
         <div key={n.id} className={`card ${n.is_read ? '' : 'border-gold-500/60'}`}>

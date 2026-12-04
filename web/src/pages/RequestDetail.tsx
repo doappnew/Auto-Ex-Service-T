@@ -75,7 +75,7 @@ export default function RequestDetail() {
   const remaining = q ? q.total_units - q.paid_units : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-2xl space-y-4">
       <Link to="/demandes" className="text-sm text-steel-400">← Mes demandes</Link>
       <div className="card">
         <div className="flex items-center justify-between gap-2">

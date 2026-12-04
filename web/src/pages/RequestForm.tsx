@@ -134,7 +134,7 @@ export default function RequestForm() {
 
   if (step === 'review')
     return (
-      <div className="space-y-4">
+      <div className="mx-auto w-full max-w-2xl space-y-4">
         <h1 className="text-xl font-extrabold">Vérifiez votre demande</h1>
         <dl className="card space-y-2 text-sm">
           <Row k="Service" v={service?.title} />

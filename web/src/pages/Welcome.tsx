@@ -26,7 +26,7 @@ export default function Welcome() {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-between bg-gradient-to-b from-night-950 via-night-900 to-night-950 px-6 py-10 text-center">
+    <div className="mx-auto flex min-h-[100dvh] w-full flex-col items-center justify-between bg-gradient-to-b from-night-950 via-night-900 to-night-950 px-6 py-10 text-center">
       <div className="flex flex-col items-center gap-4 pt-8">
         <Logo size={280} />
         <p className="text-sm font-medium text-steel-300">
@@ -34,7 +34,7 @@ export default function Welcome() {
         </p>
       </div>
 
-      <div className="w-full space-y-4">
+      <div className="w-full max-w-md space-y-4">
         {error && <p role="alert" className="rounded-xl bg-red-950/60 p-3 text-sm text-red-200">{error}</p>}
         {!isPiBrowser() && (
           <p className="rounded-xl bg-night-800 p-3 text-xs text-steel-300">

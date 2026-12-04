@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { TestnetBanner } from '../components/TestnetBlocks';
+import HeroSlideshow from '../components/HeroSlideshow';
 import ServiceCard, { type Service } from '../components/ServiceCard';
 
 export default function Home() {
@@ -17,19 +18,11 @@ export default function Home() {
 
   return (
     <div className="space-y-5">
-      <section className="card bg-gradient-to-br from-night-800 to-night-900">
-        <p className="text-sm text-steel-400">Bonjour {user?.pi_username}</p>
-        <h1 className="mt-1 text-2xl font-extrabold leading-tight">
-          Bienvenue sur <span className="text-gold-500">AUTO EXPERT SERVICES</span>
-        </h1>
-        <p className="mt-2 text-sm text-steel-300">
-          Choisissez un service et demandez votre devis : nous vous communiquons le prix en Pi avant toute intervention.
-        </p>
-      </section>
+      <HeroSlideshow name={user?.pi_username} />
 
       <TestnetBanner />
-      <section className="space-y-4" aria-label="Nos services">
-        <h2 className="font-bold">Nos services</h2>
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Nos services">
+        <h2 className="font-bold sm:col-span-2 lg:col-span-3">Nos services</h2>
         {error && <p role="alert" className="text-red-300">{error}</p>}
         {!services && !error && <p className="text-steel-400">Chargement…</p>}
         {services?.map((s) => <ServiceCard key={s.id} s={s} />)}

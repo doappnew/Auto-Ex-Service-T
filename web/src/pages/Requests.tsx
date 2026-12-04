@@ -26,7 +26,7 @@ export default function Requests() {
   if (!items) return <p className="text-steel-400">Chargement…</p>;
 
   return (
-    <div className="space-y-3">
+    <div className="mx-auto w-full max-w-2xl space-y-3">
       <h1 className="text-xl font-extrabold">Mes demandes</h1>
       {items.map((r) => (
         <Link key={r.id} to={`/demandes/${r.id}`} className="card block">

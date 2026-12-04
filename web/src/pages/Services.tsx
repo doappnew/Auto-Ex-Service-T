@@ -16,8 +16,8 @@ export default function Services() {
   if (!services) return <p className="text-steel-400">Chargement…</p>;
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-extrabold">Nos services</h1>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <h1 className="text-xl font-extrabold sm:col-span-2 lg:col-span-3">Nos services</h1>
       {services.map((s) => <ServiceCard key={s.id} s={s} />)}
       {services.length === 0 && <p className="text-steel-400">Aucun service disponible pour le moment.</p>}
     </div>

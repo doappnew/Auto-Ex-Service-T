@@ -22,7 +22,7 @@ export default function AdminTests() {
   if (error) return <p role="alert" className="text-red-300">{error}</p>;
   if (!d) return <p className="text-steel-400">Chargement…</p>;
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-2xl space-y-4">
       <Link to="/admin" className="text-sm text-steel-300 underline">← Retour</Link>
       <h1 className="text-xl font-extrabold">Tests Testnet</h1>
       <div className="grid grid-cols-2 gap-3">
