@@ -65,15 +65,14 @@ export async function runTestnetPayout(
       metadata: { kind: 'testnet_payout' },
     });
     paymentId = p.identifier;
-    if (p.network !== PI_TESTNET) {
-      await ports.cancel(p.identifier).catch(() => {});
-      throw new PayoutError(500, 'reseau_non_testnet');
-    }
+    if (p.network !== PI_TESTNET) throw new PayoutError(500, 'reseau_non_testnet');
     const txid = await ports.submit(p, input.units);
     await ports.complete(p.identifier, txid);
     await store.finish(input.userId, { status: 'COMPLETED', piPaymentId: p.identifier, txid });
     return { txid, amount: formatPi(input.units) };
   } catch (e) {
+    // Tout échec après la création du paiement chez Pi : on l'annule chez Pi, puis on marque FAILED.
+    if (paymentId) await ports.cancel(paymentId).catch(() => {});
     await store.finish(input.userId, { status: 'FAILED', piPaymentId: paymentId }).catch(() => {});
     if (e instanceof PayoutError) throw e;
     throw new PayoutError(502, 'envoi_impossible'); // aucun détail interne dans la réponse

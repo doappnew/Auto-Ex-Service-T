@@ -127,3 +127,30 @@ test('l\'erreur renvoyée ne contient aucun détail interne', async () => {
     (e: unknown) => e instanceof PayoutError && !String(e.message).includes('SECRET'),
   );
 });
+
+test('échec après création du paiement chez Pi : annulation chez Pi dans tous les cas, puis FAILED', async () => {
+  const cases: [string, Partial<A2UPorts>][] = [
+    ['soumission', { submit: async () => { throw new Error('refus'); } }],
+    ['finalisation', { complete: async () => { throw new Error('refus'); } }],
+  ];
+  for (const [name, over] of cases) {
+    const s = new MemPayouts();
+    const p = ports(over);
+    await assert.rejects(() => go(s, 1, on, p), (e: unknown) => e instanceof PayoutError, name);
+    assert.ok(p.calls.length > 0);
+    const cancelled: string[] = [];
+    const s2 = new MemPayouts();
+    await assert.rejects(() => go(s2, 1, on, { ...ports(over), cancel: async (id) => { cancelled.push(id); } }));
+    assert.deepEqual(cancelled, ['pay-p1'], name);
+    assert.equal(s2.rows.get('u1')?.status, 'FAILED', name);
+  }
+});
+
+test('échec de la création du paiement : rien à annuler chez Pi, statut FAILED', async () => {
+  const s = new MemPayouts();
+  const cancelled: string[] = [];
+  const p = { ...ports({ createPayment: async () => { throw new Error('refus'); } }), cancel: async (id: string) => { cancelled.push(id); } };
+  await fails(() => go(s, 1, on, p), 502);
+  assert.deepEqual(cancelled, []);
+  assert.equal(s.rows.get('u1')?.status, 'FAILED');
+});
