@@ -18,15 +18,33 @@ function initPi() {
   initialised = true;
 }
 
-/** Connexion : seul le jeton d'accès est envoyé au serveur, qui le vérifie auprès de Pi. */
+// Paiement interrompu retrouvé par le SDK : on le mémorise, puis on le transmet au serveur
+// une fois la session ouverte (/auth/pi terminé). Le serveur relit l'état réel chez Pi.
+let pendingIncomplete: { identifier?: string } | null = null;
+const onIncompletePaymentFound = (payment: { identifier?: string }) => {
+  pendingIncomplete = payment;
+};
+
+/** À appeler quand la session est établie (jeton enregistré) : résout le paiement interrompu mémorisé. */
+export async function resumeIncomplete(): Promise<void> {
+  const payment = pendingIncomplete;
+  if (!payment?.identifier) return;
+  pendingIncomplete = null;
+  await api('/payments/incomplete', { body: { payment } }).catch(() => {});
+}
+
+/** Connexion : droit « username » seulement. Seul le jeton d'accès est envoyé au serveur, qui le vérifie auprès de Pi. */
 export async function piLogin(): Promise<{ token: string; user: { id: string; pi_username: string; role: string } }> {
   if (!isPiBrowser()) throw new Error('hors_pi_browser');
   initPi();
-  const auth = await window.Pi.authenticate(['username', 'payments'], (payment: unknown) => {
-    // Paiement interrompu retrouvé : le serveur relit l'état réel chez Pi.
-    api('/payments/incomplete', { body: { payment } }).catch(() => {});
-  });
+  const auth = await window.Pi.authenticate(['username'], onIncompletePaymentFound);
   return api('/auth/pi', { body: { accessToken: auth.accessToken } });
+}
+
+/** Droit « payments » demandé uniquement au moment de payer. */
+async function ensurePaymentsScope(): Promise<void> {
+  await window.Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
+  await resumeIncomplete(); // la session existe déjà : on règle tout de suite un éventuel paiement interrompu
 }
 
 export type PayTarget =
@@ -35,24 +53,24 @@ export type PayTarget =
 
 /**
  * Test de réception : demande en plus le droit « wallet_address », UNIQUEMENT au clic sur le bouton.
- * La connexion normale reste ['username', 'payments'].
+ * La connexion normale reste ['username'].
  */
 export async function requestWalletAddress(): Promise<void> {
   if (!isPiBrowser()) throw new Error('hors_pi_browser');
   initPi();
-  await window.Pi.authenticate(['username', 'payments', 'wallet_address'], (payment: unknown) => {
-    api('/payments/incomplete', { body: { payment } }).catch(() => {});
-  });
+  await window.Pi.authenticate(['username', 'payments', 'wallet_address'], onIncompletePaymentFound);
+  await resumeIncomplete();
 }
 
 /**
  * Paiement en Pi. Le montant affiché vient du serveur, mais c'est le serveur qui
  * recalcule et refuse tout montant différent avant d'approuver.
  */
-export function pay(t: PayTarget): Promise<void> {
+export async function pay(t: PayTarget): Promise<void> {
+  if (!isPiBrowser()) throw new Error('hors_pi_browser');
+  initPi();
+  await ensurePaymentsScope();
   return new Promise((resolve, reject) => {
-    if (!isPiBrowser()) return reject(new Error('hors_pi_browser'));
-    initPi();
     const metadata = t.kind === 'quote_fee' ? { kind: t.kind, requestId: t.requestId } : { kind: t.kind, quoteId: t.quoteId };
     window.Pi.createPayment(
       { amount: unitsToPi(t.amountUnits), memo: t.memo, metadata },

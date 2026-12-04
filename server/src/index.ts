@@ -14,8 +14,11 @@ import { testnetAdminRouter, testnetRouter } from './routes/testnet.js';
 
 const app = express();
 app.set('trust proxy', 1);
-// CSP désactivée : le Pi SDK est chargé depuis sdk.minepi.com dans le Pi Browser.
-app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+// En-têtes de sécurité stricts : désactivés par défaut (le Pi Browser les gère mal), activés avec STRICT_HEADERS=1.
+if (process.env.STRICT_HEADERS === '1') {
+  // CSP désactivée : le Pi SDK est chargé depuis sdk.minepi.com dans le Pi Browser.
+  app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+}
 app.use(cors(config.appOrigin ? { origin: config.appOrigin } : undefined));
 app.use(express.json({ limit: '200kb' }));
 

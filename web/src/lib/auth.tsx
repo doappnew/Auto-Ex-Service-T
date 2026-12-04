@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, getToken, setToken } from './api';
-import { piLogin } from './pi';
+import { piLogin, resumeIncomplete } from './pi';
 
 export type User = { id: string; pi_username: string; role: 'customer' | 'technician' | 'admin' | string };
 
@@ -29,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async () => {
     const r = await piLogin();
     setToken(r.token);
+    await resumeIncomplete(); // session ouverte : on transmet le paiement interrompu mémorisé
     setUser(r.user);
   };
   const logout = () => {
