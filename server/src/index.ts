@@ -8,6 +8,7 @@ import { adminRouter } from './routes/admin.js';
 import { authRouter } from './routes/auth.js';
 import { catalogRouter } from './routes/catalog.js';
 import { customerRouter } from './routes/customer.js';
+import { invoicesRouter } from './routes/invoices.js';
 import { paymentsRouter } from './routes/payments.js';
 
 const app = express();
@@ -22,6 +23,7 @@ app.use('/api/auth', authRouter);
 app.use('/api', catalogRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/invoices', invoicesRouter);
 app.use('/api', customerRouter);
 
 // Frontend compilé (inclut /validation-key.txt pour la vérification du domaine Pi)

@@ -1,0 +1,48 @@
+export const STATUS_LABELS: Record<string, string> = {
+  awaiting_payment: 'En attente de paiement des frais',
+  new: 'Demande reçue',
+  received: 'Demande reçue',
+  analysis: 'Analyse en cours',
+  quote_sent: 'Devis envoyé',
+  quote_accepted: 'Devis accepté',
+  payment_pending: 'Paiement en attente',
+  payment_confirmed: 'Paiement confirmé',
+  scheduled: 'Intervention programmée',
+  in_progress: 'Intervention en cours',
+  done: 'Intervention terminée',
+  closed: 'Intervention clôturée',
+  refused: 'Refusée',
+  cancelled: 'Annulée',
+};
+
+export const QUOTE_STATUS_LABELS: Record<string, string> = {
+  draft: 'Brouillon',
+  sent: 'Envoyé',
+  accepted: 'Accepté',
+  partially_paid: 'Acompte payé',
+  paid: 'Payé',
+  refused: 'Décliné',
+  expired: 'Expiré',
+};
+
+export const ERROR_TEXT: Record<string, string> = {
+  non_authentifie: 'Veuillez vous reconnecter.',
+  session_invalide: 'Session expirée, reconnectez-vous.',
+  verification_pi_impossible: 'Vérification Pi impossible. Réessayez dans le Pi Browser.',
+  droit_acces_a_confirmer: 'Vous devez confirmer votre droit d’accès au véhicule.',
+  vehicule_introuvable: 'Véhicule introuvable.',
+  montant_incorrect: 'Le montant ne correspond pas. Rien n’a été débité.',
+  montant_invalide: 'Montant invalide.',
+  devis_expire: 'Ce devis a expiré.',
+  deja_paye: 'Ce devis est déjà payé.',
+  frais_deja_payes: 'Les frais de cette demande sont déjà payés.',
+  frais_non_payes: 'Les frais de devis de cette demande ne sont pas encore payés.',
+  paiement_deja_en_cours: 'Un paiement est déjà en cours. Réessayez dans un instant.',
+  paiement_non_verifie: 'Le paiement n’a pas pu être vérifié. Il n’est pas confirmé.',
+  devis_non_accepte: 'Ce devis n’est pas accepté.',
+  devis_non_modifiable: 'Ce devis a déjà reçu une réponse.',
+  devis_deja_envoye: 'Un devis a déjà été envoyé pour cette demande.',
+  transition_interdite: 'Ce changement de statut n’est pas possible maintenant.',
+  solde_restant_du: 'Le solde du devis doit être payé avant la clôture.',
+  lien_invalide_ou_expire: 'Le lien a expiré. Demandez-en un nouveau.',
+};

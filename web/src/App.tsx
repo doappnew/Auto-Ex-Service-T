@@ -1,12 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { useAuth } from './lib/auth';
+import Admin from './pages/Admin';
+import AdminRequest from './pages/AdminRequest';
 import Home from './pages/Home';
+import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
+import RequestDetail from './pages/RequestDetail';
 import RequestForm from './pages/RequestForm';
 import Requests from './pages/Requests';
 import Services from './pages/Services';
-import Soon from './pages/Soon';
 import Welcome from './pages/Welcome';
 
 export default function App() {
@@ -22,7 +25,10 @@ export default function App() {
         <Route path="/demandes" element={<Requests />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/demande/nouvelle" element={<RequestForm />} />
-        <Route path="/admin" element={user.role === 'admin' ? <Soon title="Espace administrateur" /> : <Navigate to="/" />} />
+        <Route path="/demandes/:id" element={<RequestDetail />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/admin" element={user.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+        <Route path="/admin/demandes/:id" element={user.role === 'admin' ? <AdminRequest /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
     </Routes>

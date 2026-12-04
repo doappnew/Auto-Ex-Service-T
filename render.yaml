@@ -17,6 +17,13 @@ services:
         value: dev
       - key: PI_NETWORK
         value: testnet
+      # Frais de devis en Pi (0 = pas de frais), acompte en %, durée du lien de facture en secondes
+      - key: QUOTE_FEE_PI
+        value: "0.5"
+      - key: DEPOSIT_PERCENT
+        value: "30"
+      - key: INVOICE_LINK_TTL_SECONDS
+        value: "120"
       # Les valeurs secrètes se saisissent dans Render, jamais dans ce fichier
       - key: PI_API_KEY
         sync: false

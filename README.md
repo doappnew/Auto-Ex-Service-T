@@ -25,8 +25,8 @@ Le SDK Pi ne fonctionne que dans le Pi Browser : la connexion et le paiement ne 
 - [x] Paiement Pi : approbation, finalisation, annulation, paiements incomplets, anti double paiement
 - [x] Catalogue, véhicules, demandes, devis (API)
 - [x] Espace administrateur (API)
-- [ ] Formulaire de demande et véhicules (interface)
-- [ ] Devis et paiement (interface)
-- [ ] Tableau de bord administrateur (interface)
+- [x] Formulaire de demande, frais de devis, devis ligne par ligne, acompte ou totalité, solde
+- [x] Facture PDF par lien signé de 2 minutes, notifications, tableau de bord admin (frais + prestations)
+- [x] Tests automatisés dont fraude (`cd server && npm test`)
 - [ ] Techniciens, rendez-vous, rapports, avis, support, factures
 - [ ] Tests de bout en bout sur Testnet dans le Pi Browser

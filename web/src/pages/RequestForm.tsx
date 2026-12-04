@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, errorText } from '../lib/api';
 import type { Service } from '../components/ServiceCard';
+import { formatPi } from '../lib/money';
+import { pay } from '../lib/pi';
 
 type Vehicle = { id: string; brand: string; model: string; year: number | null };
 
@@ -9,6 +11,8 @@ const URGENCY = { normal: 'Normal', urgent: 'Urgent', emergency: 'Très urgent' 
 
 export default function RequestForm() {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [created, setCreated] = useState<{ id: string; number: string; fee_units: number; fee_paid: boolean } | null>(null);
   const [services, setServices] = useState<Service[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -68,7 +72,7 @@ export default function RequestForm() {
         });
         vid = r.vehicle.id;
       }
-      await api('/requests', {
+      const res = await api<{ request: { id: string; number: string; fee_units: number; fee_paid: boolean } }>('/requests', {
         body: {
           serviceId: service.id,
           vehicleId: vid,
@@ -80,6 +84,7 @@ export default function RequestForm() {
           ownershipConfirmed: ownership,
         },
       });
+      setCreated(res.request);
       setStep('done');
     } catch (e) {
       setError(errorText(e));
@@ -91,18 +96,41 @@ export default function RequestForm() {
 
   if (!loaded) return <p className="text-steel-400">Chargement…</p>;
 
-  if (step === 'done')
+  if (step === 'done' && created) {
+    const payNow = async () => {
+      setBusy(true);
+      setError('');
+      try {
+        await pay({ kind: 'quote_fee', requestId: created.id, amountUnits: created.fee_units, memo: `Frais de devis ${created.number}` });
+        navigate(`/demandes/${created.id}`);
+      } catch (e) {
+        setError((e as Error).message === 'hors_pi_browser' ? 'Ouvrez cette application dans le Pi Browser pour payer.' : errorText(e));
+      } finally {
+        setBusy(false);
+      }
+    };
     return (
       <div className="card space-y-3 text-center">
-        <div className="text-4xl">✅</div>
-        <h1 className="text-lg font-bold">Demande de devis envoyée</h1>
-        <p className="text-sm text-steel-300">
-          Nous étudions votre demande et vous envoyons le prix en Pi. Vous serez notifié dès que le devis est disponible.
-        </p>
-        <Link to="/demandes" className="btn-gold">Suivre ma demande</Link>
-        <Link to="/" className="btn-ghost">Retour à l’accueil</Link>
+        <div className="text-4xl">{created.fee_paid ? '✅' : '🧾'}</div>
+        <h1 className="text-lg font-bold">Demande créée ({created.number})</h1>
+        {created.fee_paid ? (
+          <>
+            <p className="text-sm text-steel-300">Demande reçue. Nous préparons votre devis et vous serez notifié dès qu’il est disponible.</p>
+            <Link to={`/demandes/${created.id}`} className="btn-gold">Suivre ma demande</Link>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-steel-300">
+              Pour transmettre votre demande, réglez les frais de devis : <strong>{formatPi(created.fee_units)}</strong>. Vous pouvez aussi payer plus tard depuis le suivi de votre demande.
+            </p>
+            {error && <p role="alert" className="rounded-xl bg-red-950/60 p-3 text-sm text-red-200">{error}</p>}
+            <button className="btn-gold" onClick={payNow} disabled={busy}>{busy ? 'Paiement…' : `Payer ${formatPi(created.fee_units)} maintenant`}</button>
+            <Link to={`/demandes/${created.id}`} className="btn-ghost">Payer plus tard</Link>
+          </>
+        )}
       </div>
     );
+  }
 
   if (step === 'review')
     return (

@@ -1,4 +1,5 @@
 import { api } from './api';
+import { unitsToPi } from './money';
 
 declare global {
   interface Window {
@@ -21,22 +22,28 @@ function initPi() {
 export async function piLogin(): Promise<{ token: string; user: { id: string; pi_username: string; role: string } }> {
   if (!isPiBrowser()) throw new Error('hors_pi_browser');
   initPi();
-  let accessToken = '';
   const auth = await window.Pi.authenticate(['username', 'payments'], (payment: unknown) => {
     // Paiement interrompu retrouvé : le serveur relit l'état réel chez Pi.
     api('/payments/incomplete', { body: { payment } }).catch(() => {});
   });
-  accessToken = auth.accessToken;
-  return api('/auth/pi', { body: { accessToken } });
+  return api('/auth/pi', { body: { accessToken: auth.accessToken } });
 }
 
-/** Paiement en Pi d'un devis. Le montant est celui du devis, relu côté serveur. */
-export function payQuote(quote: { id: string; number: string; total_pi: number }): Promise<void> {
+export type PayTarget =
+  | { kind: 'quote_fee'; requestId: string; amountUnits: number; memo: string }
+  | { kind: 'service'; quoteId: string; amountUnits: number; memo: string };
+
+/**
+ * Paiement en Pi. Le montant affiché vient du serveur, mais c'est le serveur qui
+ * recalcule et refuse tout montant différent avant d'approuver.
+ */
+export function pay(t: PayTarget): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!isPiBrowser()) return reject(new Error('hors_pi_browser'));
     initPi();
+    const metadata = t.kind === 'quote_fee' ? { kind: t.kind, requestId: t.requestId } : { kind: t.kind, quoteId: t.quoteId };
     window.Pi.createPayment(
-      { amount: Number(quote.total_pi), memo: `Devis ${quote.number}`, metadata: { quoteId: quote.id } },
+      { amount: unitsToPi(t.amountUnits), memo: t.memo, metadata },
       {
         onReadyForServerApproval: (paymentId: string) => {
           api('/payments/approve', { body: { paymentId } }).catch(reject);

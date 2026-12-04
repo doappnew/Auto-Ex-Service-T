@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import type { PiClient, PiPaymentDTO } from './paymentRules.js';
 
 const BASE = 'https://api.minepi.com/v2';
 
@@ -46,41 +47,18 @@ export async function verifyAccessToken(accessToken: string): Promise<PiUser> {
   return { uid: String(data.uid), username: String(data.username) };
 }
 
-export type PiPayment = {
-  identifier: string;
-  user_uid: string;
-  amount: number;
-  memo: string;
-  metadata: Record<string, unknown>;
-  network?: string;
-  status: {
-    developer_approved: boolean;
-    transaction_verified: boolean;
-    developer_completed: boolean;
-    cancelled: boolean;
-    user_cancelled: boolean;
-  };
-  transaction: { txid: string; verified: boolean } | null;
+/** Client réel de l'API de paiement Pi (clé serveur uniquement). */
+export const piClient: PiClient = {
+  getPayment: (id): Promise<PiPaymentDTO> =>
+    call('GET /payments/{id}', `${BASE}/payments/${encodeURIComponent(id)}`, { headers: keyHeaders() }),
+  approve: (id) =>
+    call('POST /approve', `${BASE}/payments/${encodeURIComponent(id)}/approve`, { method: 'POST', headers: keyHeaders() }),
+  complete: (id, txid) =>
+    call('POST /complete', `${BASE}/payments/${encodeURIComponent(id)}/complete`, {
+      method: 'POST',
+      headers: keyHeaders(),
+      body: JSON.stringify({ txid }),
+    }),
+  cancel: (id) =>
+    call('POST /cancel', `${BASE}/payments/${encodeURIComponent(id)}/cancel`, { method: 'POST', headers: keyHeaders() }),
 };
-
-export const getPayment = (id: string): Promise<PiPayment> =>
-  call('GET /payments/{id}', `${BASE}/payments/${encodeURIComponent(id)}`, { headers: keyHeaders() });
-
-export const approvePayment = (id: string) =>
-  call('POST /approve', `${BASE}/payments/${encodeURIComponent(id)}/approve`, {
-    method: 'POST',
-    headers: keyHeaders(),
-  });
-
-export const completePayment = (id: string, txid: string) =>
-  call('POST /complete', `${BASE}/payments/${encodeURIComponent(id)}/complete`, {
-    method: 'POST',
-    headers: keyHeaders(),
-    body: JSON.stringify({ txid }),
-  });
-
-export const cancelPayment = (id: string) =>
-  call('POST /cancel', `${BASE}/payments/${encodeURIComponent(id)}/cancel`, {
-    method: 'POST',
-    headers: keyHeaders(),
-  });
