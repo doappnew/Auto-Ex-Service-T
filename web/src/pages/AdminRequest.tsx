@@ -31,6 +31,7 @@ export default function AdminRequest() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sentBanner, setSentBanner] = useState(false);
+  const [draftBanner, setDraftBanner] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -66,7 +67,7 @@ export default function AdminRequest() {
   const setLine = (i: number, patch: Partial<Line>) => setLines(lines.map((l, k) => (k === i ? { ...l, ...patch } : l)));
 
   const save = async (send: boolean) => {
-    setBusy(true); setError(''); setSentBanner(false);
+    setBusy(true); setError(''); setSentBanner(false); setDraftBanner(false);
     try {
       await api('/admin/quotes', {
         body: {
@@ -75,6 +76,7 @@ export default function AdminRequest() {
         },
       });
       if (send) setSentBanner(true);
+      else setDraftBanner(true);
       await load();
     } catch (e) {
       setError(errorText(e));
@@ -113,6 +115,7 @@ export default function AdminRequest() {
 
       {error && <p role="alert" className="rounded-xl bg-red-950/60 p-3 text-sm text-red-200">{error}</p>}
       {sentBanner && <p role="status" className="rounded-xl bg-green-700 p-3 text-center font-bold text-white">Devis envoyé au client</p>}
+      {draftBanner && <p role="status" className="rounded-xl bg-amber-600 p-3 text-center font-bold text-white">Brouillon enregistré : le client ne l'a PAS reçu. Appuyez sur « Envoyer au client ».</p>}
 
       <section className="card space-y-3">
         <div className="flex items-center justify-between">
@@ -142,8 +145,11 @@ export default function AdminRequest() {
             </label>
             <p className="flex justify-between font-bold"><span>Total</span><span>{valid ? formatPi(previewTotal) : '—'}</span></p>
             {!feeOk && <p className="text-sm text-red-300">Les frais de devis ne sont pas encore payés : le devis est impossible.</p>}
-            <button className="btn-ghost" disabled={busy || !valid || !feeOk} onClick={() => save(false)}>Enregistrer le brouillon</button>
-            <button className="btn-gold" disabled={busy || !valid || !feeOk} onClick={() => save(true)}>{busy ? 'Envoi…' : 'Enregistrer et envoyer'}</button>
+            {q?.status === 'draft' && !draftBanner && (
+              <p className="rounded-xl bg-amber-600/90 p-3 text-center text-sm font-bold text-white">Brouillon non envoyé : le client ne voit pas encore ce devis.</p>
+            )}
+            <button className="btn-gold" disabled={busy || !valid || !feeOk} onClick={() => save(true)}>{busy ? 'Envoi…' : 'Envoyer au client'}</button>
+            <button className="btn-ghost" disabled={busy || !valid || !feeOk} onClick={() => save(false)}>Enregistrer sans envoyer</button>
           </>
         ) : (
           q && (
