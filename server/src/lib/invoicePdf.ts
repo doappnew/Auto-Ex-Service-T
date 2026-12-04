@@ -15,10 +15,10 @@ export type InvoiceData = {
 };
 
 type Col = { title: string; width: number; align?: 'left' | 'right' };
-const NAVY = '#0B1530';
-const GOLD = '#D99A00';
+export const NAVY = '#0B1530';
+export const GOLD = '#D99A00';
 
-function table(doc: PDFKit.PDFDocument, title: string, cols: Col[], rows: string[][]) {
+export function table(doc: PDFKit.PDFDocument, title: string, cols: Col[], rows: string[][]) {
   const x0 = 40;
   const rowH = 22;
   const totalW = cols.reduce((s, c) => s + c.width, 0);
