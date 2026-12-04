@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { TestnetBanner } from '../components/TestnetBlocks';
 import ServiceCard, { type Service } from '../components/ServiceCard';
 
 export default function Home() {
@@ -26,6 +27,7 @@ export default function Home() {
         </p>
       </section>
 
+      <TestnetBanner />
       <section className="space-y-4" aria-label="Nos services">
         <h2 className="font-bold">Nos services</h2>
         {error && <p role="alert" className="text-red-300">{error}</p>}

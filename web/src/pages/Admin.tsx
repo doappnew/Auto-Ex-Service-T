@@ -42,6 +42,7 @@ export default function Admin() {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-extrabold">Espace administrateur</h1>
+      <Link to="/admin/tests" className="btn-ghost">Tests Testnet</Link>
       <div className="grid grid-cols-2 gap-3">
         {tiles.map(([k, v]) => (
           <div key={k} className="card">

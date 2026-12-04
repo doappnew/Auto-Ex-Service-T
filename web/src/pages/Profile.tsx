@@ -1,3 +1,4 @@
+import { TestnetBlocks } from '../components/TestnetBlocks';
 import { useAuth } from '../lib/auth';
 
 export default function Profile() {
@@ -10,6 +11,7 @@ export default function Profile() {
         <p className="text-lg font-bold">{user?.pi_username}</p>
         <p className="mt-2 text-xs text-steel-500">Rôle : {user?.role}</p>
       </div>
+      <TestnetBlocks />
       <button className="btn-ghost" onClick={logout}>Se déconnecter</button>
     </div>
   );

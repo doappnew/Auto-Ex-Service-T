@@ -77,6 +77,10 @@ export function previewResponse(path: string): unknown | undefined {
       { id: 'n1', title: 'Devis reçu', body: 'Votre devis DV-0001 est disponible.', is_read: false, created_at: iso(30) },
       { id: 'n2', title: 'Demande reçue', body: 'Votre demande DEM-0002 a bien été reçue.', is_read: true, created_at: iso(60 * 29) },
     ] };
+  if (p === '/testnet-status') return { available: true, received: false, closed: false };
+  if (p === '/admin/tests')
+    return { served: 2, max: 5, closed: false, enabled: true, paymentsOk: 3,
+      payouts: [{ username: 'pionnier_1', status: 'COMPLETED', created_at: iso(300) }, { username: 'pionnier_2', status: 'PENDING', created_at: iso(5) }] };
   if (p === '/admin/stats')
     return { clients: 12, requests: 27, pending: 4, inProgress: 3, done: 15, quotesSent: 9, paymentsConfirmed: 18,
       revenue: { feeUnits: 9 * U, serviceUnits: 140 * U, totalUnits: 149 * U } };

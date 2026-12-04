@@ -35,6 +35,19 @@ export type PayTarget =
   | { kind: 'service'; quoteId: string; amountUnits: number; memo: string };
 
 /**
+ * Test de réception : demande en plus le droit « wallet_address », UNIQUEMENT au clic sur le bouton.
+ * La connexion normale reste ['username', 'payments'].
+ */
+export async function requestWalletAddress(): Promise<void> {
+  if (getPreview()) throw new Error('Mode aperçu : le test de réception est désactivé.');
+  if (!isPiBrowser()) throw new Error('hors_pi_browser');
+  initPi();
+  await window.Pi.authenticate(['username', 'payments', 'wallet_address'], (payment: unknown) => {
+    api('/payments/incomplete', { body: { payment } }).catch(() => {});
+  });
+}
+
+/**
  * Paiement en Pi. Le montant affiché vient du serveur, mais c'est le serveur qui
  * recalcule et refuse tout montant différent avant d'approuver.
  */

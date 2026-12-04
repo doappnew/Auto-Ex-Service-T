@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import { useAuth } from './lib/auth';
 import Admin from './pages/Admin';
 import AdminRequest from './pages/AdminRequest';
+import AdminTests from './pages/AdminTests';
 import Home from './pages/Home';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/demandes/:id" element={<RequestDetail />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/admin" element={user.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+        <Route path="/admin/tests" element={user.role === 'admin' ? <AdminTests /> : <Navigate to="/" />} />
         <Route path="/admin/demandes/:id" element={user.role === 'admin' ? <AdminRequest /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
