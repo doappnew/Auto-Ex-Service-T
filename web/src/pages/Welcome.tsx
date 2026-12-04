@@ -5,7 +5,7 @@ import { isPiBrowser } from '../lib/pi';
 import { errorText } from '../lib/api';
 
 export default function Welcome() {
-  const { login, startPreview } = useAuth();
+  const { login } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -44,13 +44,6 @@ export default function Welcome() {
         <button className="btn-gold" onClick={onLogin} disabled={busy}>
           <span aria-hidden>🔐</span> {busy ? 'Connexion…' : 'Continuer avec Pi Network'}
         </button>
-        <div className="rounded-xl border border-night-700 p-3">
-          <p className="mb-2 text-xs text-steel-400">Aperçu de l’application (données fictives, sans connexion ni paiement)</p>
-          <div className="grid grid-cols-2 gap-2">
-            <button className="btn-ghost" onClick={() => startPreview('customer')}>👁 Aperçu client</button>
-            <button className="btn-ghost" onClick={() => startPreview('admin')}>👁 Aperçu admin</button>
-          </div>
-        </div>
         <p className="text-xs text-steel-500">Fonctionne avec Pi Network · Paiements en Pi uniquement</p>
         <div className="flex justify-center gap-3 text-xs text-steel-400">
           <a href="/conditions" className="underline">Conditions d’utilisation</a>

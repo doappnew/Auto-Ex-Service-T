@@ -1,6 +1,5 @@
 import { api } from './api';
 import { unitsToPi } from './money';
-import { getPreview } from './preview';
 
 declare global {
   interface Window {
@@ -39,7 +38,6 @@ export type PayTarget =
  * La connexion normale reste ['username', 'payments'].
  */
 export async function requestWalletAddress(): Promise<void> {
-  if (getPreview()) throw new Error('Mode aperçu : le test de réception est désactivé.');
   if (!isPiBrowser()) throw new Error('hors_pi_browser');
   initPi();
   await window.Pi.authenticate(['username', 'payments', 'wallet_address'], (payment: unknown) => {
@@ -53,7 +51,6 @@ export async function requestWalletAddress(): Promise<void> {
  */
 export function pay(t: PayTarget): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (getPreview()) return reject(new Error('Mode aperçu : le paiement est désactivé.'));
     if (!isPiBrowser()) return reject(new Error('hors_pi_browser'));
     initPi();
     const metadata = t.kind === 'quote_fee' ? { kind: t.kind, requestId: t.requestId } : { kind: t.kind, quoteId: t.quoteId };

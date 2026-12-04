@@ -25,14 +25,15 @@ alter table app_settings enable row level security;
 -- Verrou consultatif : deux requêtes simultanées ne peuvent pas dépasser le plafond.
 create or replace function claim_testnet_payout(p_user uuid, p_amount bigint, p_max int)
 returns text language plpgsql security definer set search_path = public as $$
-declare existing testnet_payouts%rowtype; n int;
+declare existing testnet_payouts%rowtype; had boolean; n int;
 begin
   perform pg_advisory_xact_lock(7305001);
   select * into existing from testnet_payouts where user_id = p_user;
-  if found and existing.status <> 'FAILED' then return 'exists'; end if;
+  had := found;  -- à lire tout de suite : le select suivant écraserait FOUND
+  if had and existing.status <> 'FAILED' then return 'exists'; end if;
   select count(*) into n from testnet_payouts where status <> 'FAILED' and user_id <> p_user;
   if n >= p_max then return 'full'; end if;
-  if found then
+  if had then
     update testnet_payouts set status = 'PENDING', amount_units = p_amount, pi_payment_id = null, txid = null, created_at = now()
     where user_id = p_user;
   else

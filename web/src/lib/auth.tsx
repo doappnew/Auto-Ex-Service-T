@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, getToken, setToken } from './api';
 import { piLogin } from './pi';
-import { getPreview, previewUser, setPreview, type PreviewRole } from './preview';
 
 export type User = { id: string; pi_username: string; role: 'customer' | 'technician' | 'admin' | string };
 
@@ -9,7 +8,6 @@ type Ctx = {
   user: User | null;
   loading: boolean;
   login: () => Promise<void>;
-  startPreview: (r: PreviewRole) => void;
   logout: () => void;
 };
 
@@ -21,11 +19,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const pv = getPreview();
-    if (pv) {
-      setUser(previewUser(pv));
-      return setLoading(false);
-    }
     if (!getToken()) return setLoading(false);
     api<{ user: User }>('/auth/me')
       .then((r) => setUser(r.user))
@@ -38,15 +31,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(r.token);
     setUser(r.user);
   };
-  const startPreview = (r: PreviewRole) => {
-    setPreview(r);
-    setUser(previewUser(r));
-  };
   const logout = () => {
-    setPreview(null);
     setToken(null);
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, loading, login, logout, startPreview }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>;
 }

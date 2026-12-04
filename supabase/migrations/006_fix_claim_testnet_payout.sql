@@ -1,0 +1,2 @@
+-- Appliquée sur la base : correction de claim_testnet_payout (FOUND écrasé par le count).
+-- Le contenu corrigé est déjà intégré à 005 pour les nouvelles installations.

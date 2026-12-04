@@ -41,7 +41,7 @@ export function TestnetBlocks() {
       if (e instanceof ApiError && e.status === 404) reload();
       const msg = (e as { message?: string })?.message;
       setError(e instanceof ApiError ? (e.code === 'plafond_atteint' ? 'Le nombre maximal de pionniers du test est atteint.' : e.status === 409 ? 'Envoi de test déjà reçu.' : e.status === 404 ? 'Indisponible' : e.status === 429 ? 'Trop de tentatives, réessayez plus tard.' : errorText(e))
-        : msg === 'hors_pi_browser' ? 'Ouvrez cette application dans le Pi Browser.' : msg?.startsWith('Mode aperçu') ? msg : errorText(e));
+        : msg === 'hors_pi_browser' ? 'Ouvrez cette application dans le Pi Browser.' : errorText(e));
     } finally { setBusy(false); }
   };
 
