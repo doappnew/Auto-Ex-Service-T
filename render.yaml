@@ -12,6 +12,9 @@ services:
         value: 22
       - key: NODE_ENV
         value: production
+      # Nécessaire pour installer TypeScript/Vite pendant la compilation malgré NODE_ENV=production
+      - key: NPM_CONFIG_INCLUDE
+        value: dev
       - key: PI_NETWORK
         value: testnet
       # Les valeurs secrètes se saisissent dans Render, jamais dans ce fichier

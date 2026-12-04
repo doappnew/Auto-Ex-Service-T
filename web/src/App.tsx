@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import { useAuth } from './lib/auth';
 import Home from './pages/Home';
 import Profile from './pages/Profile';
+import RequestForm from './pages/RequestForm';
 import Requests from './pages/Requests';
 import Services from './pages/Services';
 import Soon from './pages/Soon';
@@ -20,7 +21,7 @@ export default function App() {
         <Route path="/services" element={<Services />} />
         <Route path="/demandes" element={<Requests />} />
         <Route path="/profil" element={<Profile />} />
-        <Route path="/demande/nouvelle" element={<Soon title="Formulaire de demande" />} />
+        <Route path="/demande/nouvelle" element={<RequestForm />} />
         <Route path="/admin" element={user.role === 'admin' ? <Soon title="Espace administrateur" /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>

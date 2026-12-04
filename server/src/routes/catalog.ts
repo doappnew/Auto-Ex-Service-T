@@ -8,7 +8,7 @@ catalogRouter.get('/services', async (_req, res) => {
     .from('services')
     .select('id, slug, title, description, conditions, image_url, indicative_price_pi, requires_ownership_check, service_categories(slug, name, icon)')
     .eq('is_active', true)
-    .order('title');
+    .order('position');
   if (error) return res.status(500).json({ error: 'erreur_serveur' });
   res.json({ services: data });
 });
