@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Logo, Brand } from '../components/Logo';
+import { Logo } from '../components/Logo';
 import { useAuth } from '../lib/auth';
 import { isPiBrowser } from '../lib/pi';
 import { errorText } from '../lib/api';
@@ -28,12 +28,10 @@ export default function Welcome() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-between bg-gradient-to-b from-night-950 via-night-900 to-night-950 px-6 py-10 text-center">
       <div className="flex flex-col items-center gap-4 pt-8">
-        <Logo size={96} />
-        <Brand />
+        <Logo size={280} />
         <p className="text-sm font-medium text-steel-300">
           Programmation · Serrurerie · Diagnostic · Assistance automobile
         </p>
-        <p className="mt-2 text-sm italic text-steel-400">Votre partenaire de confiance pour tous vos services automobiles</p>
       </div>
 
       <div className="w-full space-y-4">

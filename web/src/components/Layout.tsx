@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Brand } from './Logo';
+import { Brand, Logo } from './Logo';
 import { useAuth } from '../lib/auth';
 
 const tabs = [
@@ -14,7 +14,10 @@ export default function Layout() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col">
       <header className="relative flex items-center justify-center border-b border-night-800 px-4 py-3">
-        <Brand size="sm" />
+        <div className="flex items-center gap-2">
+          <Logo size={36} />
+          <Brand size="sm" />
+        </div>
         <Link to="/notifications" aria-label="Notifications" className="absolute right-4 text-xl">🔔</Link>
       </header>
       <main className="flex-1 px-4 pb-24 pt-4">
